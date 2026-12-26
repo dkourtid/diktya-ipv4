@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Διάσπαση αυτοδύναμου πακέτου IPv4</title>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#132a41;--line:#c5d5e6;--blue:#0b5cad;--on:#fff;--head:#f2b134;--ok:#cdeed6;--no:#ffd9d4;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a29;--card:#15263a;--ink:#e8f0f8;--line:#33506e;--blue:#7dc1ff;--on:#08223c;--head:#d99a22;--ok:#1d5033;--no:#672d29;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:800px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif}
+h1{font-size:1.75rem;line-height:1.2;margin:16px 0 8px;padding-bottom:12px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--head) 72px,var(--blue) 72px) 1}
+h2{font-size:1.1rem;margin:0 0 12px;color:var(--blue)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--line);border-radius:12px}
+.tabs button{flex:1;margin:0;border:0;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--blue);font-weight:700}
+section{background:var(--card);border-radius:14px;padding:20px;margin:16px 0}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
+input{font:inherit;width:7em;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[readonly]{background:var(--bg);font-weight:700}
+input.ok{background:var(--ok)}input.no{background:var(--no)}
+button{font:inherit;min-height:44px;padding:8px 18px;margin:8px 8px 0 0;border:2px solid var(--blue);border-radius:8px;background:transparent;color:var(--blue);cursor:pointer}
+.main{background:var(--blue);color:var(--on)}
+:focus-visible{outline:3px solid var(--head);outline-offset:2px}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:5px;text-align:center}
+th:first-child{position:sticky;left:0;background:var(--card);text-align:left;font-weight:400;min-width:9.5em;max-width:12em}
+td input{width:5.6em;text-align:center}
+.msg{white-space:pre-line}
+.msg:empty{display:none}
+.bar{display:flex;gap:3px;margin:8px 0;color:#132a41;font-size:.85rem;text-align:center}
+.bar b{flex:0 0 14px;background:var(--head);border-radius:4px 0 0 4px}
+.bar span{min-width:3.5em;background:#b9dbfa;padding:6px 0;margin-right:8px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Διάσπαση αυτοδύναμου πακέτου IPv4</h1>
+<p><b>Δημήτρης Κουρτίδης</b>, Καθηγητής Πληροφορικής</p>
+<p>Βάλε δικά σου δεδομένα ή πάτα «Τυχαία άσκηση» και απάντησε στα ερωτήματα, όπως στο Θέμα Δ.</p>
+
+<div class="tabs"><button id="mA" aria-pressed="true">Διάσπαση πακέτου</button><button id="mB" aria-pressed="false">Πίνακας με κενά</button><button id="mC" aria-pressed="false">Θεωρία</button></div>
+<div id="tabA">
+<section>
+<h2>Δεδομένα</h2>
+<label>Μήκος δεδομένων (bytes) <input id="D" type="number" value="4000"></label>
+<label>MTU (bytes) <input id="M" type="number" value="1500"></label>
+<label>Μήκος επικεφαλίδας (bytes) <input id="H" type="number" value="24"></label>
+<button class="main" id="start">Ξεκίνα την άσκηση</button><button id="rand">Τυχαία άσκηση</button>
+<p id="err" class="msg" role="alert"></p>
+</section>
+
+<div id="ex" hidden>
+<section>
+<p id="text"></p>
+<h2>Δ1. Σε πόσα τμήματα θα διασπαστεί;</h2>
+<label>Αριθμός τμημάτων <input id="n" type="number"></label>
+<button class="main" id="c1">Έλεγχος</button><button id="s1">Δείξε τη λύση</button>
+<p id="r1" class="msg" aria-live="polite"></p>
+</section>
+
+<section id="p2" hidden>
+<h2>Δ2. Συμπλήρωσε τον πίνακα</h2>
+<div class="scroll"><table id="tb"></table></div>
+<button class="main" id="c2">Έλεγχος</button><button id="s2">Δείξε τη λύση</button>
+<div id="bar"></div>
+<p id="r2" class="msg" aria-live="polite"></p>
+</section>
+
+<section>
+<h2>Δ3. Συνολικό μήκος του αρχικού πακέτου</h2>
+<label>Bytes <input id="tot" type="number"></label>
+<button class="main" id="c3">Έλεγχος</button><button id="s3">Δείξε τη λύση</button>
+<p id="r3" class="msg" aria-live="polite"></p>
+</section>
+
+<section>
+<h2>Δ4. Πόσα bytes προστέθηκαν στο ελάχιστο μήκος της επικεφαλίδας;</h2>
+<label>Bytes <input id="opt" type="number"></label>
+<button class="main" id="c4">Έλεγχος</button><button id="s4">Δείξε τη λύση</button>
+<p id="r4" class="msg" aria-live="polite"></p>
+</section>
+</div>
+
+</div>
+<div id="tabB" hidden>
+<section>
+<p>1. Γράψε στον κενό πίνακα μόνο όσα δίνει η εκφώνηση. 2. Πάτα «Κλείδωσε τα δεδομένα». 3. Συμπλήρωσε τα υπόλοιπα.</p>
+<label>Αριθμός τμημάτων <input id="k" type="number" min="2" max="8" value="3"></label>
+<button id="ex2">Παράδειγμα: ανακατεμένα τμήματα</button><button id="ex3">Παράδειγμα: ένα πακέτο με κενά</button>
+<div class="scroll"><table id="tg"></table></div>
+<button class="main" id="lock">Κλείδωσε τα δεδομένα</button><button id="new">Καθάρισε</button>
+<p id="rb" class="msg" role="alert"></p>
+</section>
+<section id="ans" hidden>
+<div id="orig"></div>
+<button class="main" id="cb">Έλεγχος</button><button id="sb">Δείξε τη λύση</button>
+<p id="rc" class="msg" aria-live="polite"></p>
+</section>
+</div>
+<div id="tabC" hidden><section>
+<h2>Αυτοδύναμο πακέτο (datagram)</h2>
+<p>Η μονάδα δεδομένων του IP. Έχει επικεφαλίδα και δεδομένα και ταξιδεύει ανεξάρτητα από τα άλλα πακέτα.</p>
+<h2>MTU</h2>
+<p>Η μέγιστη μονάδα μεταφοράς: πόσα bytes χωρά το πλαίσιο ενός δικτύου. Σε αυτά μετράνε και η επικεφαλίδα IP και τα δεδομένα. Στο Ethernet είναι συνήθως 1500.</p>
+<h2>Διάσπαση</h2>
+<p>Όταν το πακέτο είναι μεγαλύτερο από το MTU και DF = 0, χωρίζεται σε τμήματα. Κάθε τμήμα έχει δική του επικεφαλίδα.</p>
+<h2>Μήκος επικεφαλίδας (IHL)</h2>
+<p>Μετριέται σε λέξεις των 32 bit (4 bytes). Ελάχιστη τιμή 5 (20 bytes), μέγιστη 15 (60 bytes).</p>
+<h2>Συνολικό μήκος</h2>
+<p>Επικεφαλίδα και δεδομένα μαζί, σε bytes. Μέγιστο 65535.</p>
+<h2>Μήκος δεδομένων</h2>
+<p>Συνολικό μήκος − 4 × IHL. Σε όλα τα τμήματα εκτός από το τελευταίο είναι πολλαπλάσιο του 8.</p>
+<h2>Αναγνώριση</h2>
+<p>Αριθμός 16 bit που μένει ίδιος σε όλα τα τμήματα ενός πακέτου. Έτσι ο προορισμός ξεχωρίζει ποια τμήματα ανήκουν μαζί.</p>
+<h2>DF (Don’t Fragment)</h2>
+<p>Με DF = 1 απαγορεύεται η διάσπαση. Αν το πακέτο δεν χωρά, απορρίπτεται και στέλνεται μήνυμα σφάλματος ICMP στον αποστολέα.</p>
+<h2>MF (More Fragments)</h2>
+<p>MF = 1 σημαίνει ότι ακολουθούν και άλλα τμήματα. MF = 0 έχει το τελευταίο τμήμα, όπως και ένα πακέτο που δεν διασπάστηκε.</p>
+<h2>Σχετική θέση τμήματος</h2>
+<p>Δείχνει από ποιο σημείο των αρχικών δεδομένων ξεκινούν τα δεδομένα του τμήματος, μετρημένο σε οκτάδες byte. Το πρώτο τμήμα έχει 0.</p>
+<h2>Επανασύνθεση</h2>
+<p>Γίνεται στον προορισμό: τα τμήματα με ίδια Αναγνώριση μπαίνουν σε σειρά με βάση τη σχετική θέση. Το MF = 0 δείχνει το τέλος.</p>
+</section></div>
+<script>
+const $=id=>document.getElementById(id);
+const rows=['Μήκος επικεφαλίδας (λέξεις των 32 bit)','Συνολικό μήκος (bytes)','Μήκος δεδομένων (bytes)','DF (σημαία)','MF (σημαία)','Σχετική θέση τμήματος (οκτάδες byte)'];
+let q;
+
+function solve(D,M,H){
+  if(![D,M,H].every(Number.isInteger)) return 'Συμπλήρωσε και τα τρία πεδία με ακέραιους αριθμούς.';
+  if(H<20||H>60||H%4) return 'Η επικεφαλίδα είναι από 20 έως 60 bytes και πολλαπλάσιο του 4.';
+  if(D<1||D+H>65535) return 'Τα δεδομένα πρέπει να είναι θετικά και το πακέτο έως 65535 bytes.';
+  if(M<H+8) return 'Το MTU πρέπει να χωρά την επικεφαλίδα και τουλάχιστον 8 bytes δεδομένων.';
+  const max=M-H, per=Math.floor(max/8)*8;
+  const n=D<=max?1:Math.ceil(D/per);
+  if(n>10) return 'Προκύπτουν πάνω από 10 τμήματα. Μείωσε τα δεδομένα ή αύξησε το MTU.';
+  const last=D-(n-1)*per;
+  if(n>1&&per+last<=max) return 'Οριακή περίπτωση: τα τελευταία bytes χωρούν στο προηγούμενο τμήμα. Άλλαξε λίγο τα δεδομένα.';
+  const frags=[...Array(n)].map((_,i)=>{
+    const d=i<n-1?per:last;
+    return [H/4,d+H,d,0,i<n-1?1:0,i*per/8];
+  });
+  return {D,M,H,max,per,n,last,frags};
+}
+
+function start(){
+  const val=id=>$(id).value===''?NaN:Number($(id).value);
+  const s=solve(val('D'),val('M'),val('H'));
+  $('ex').hidden=typeof s==='string';
+  $('err').textContent=typeof s==='string'?s:'';
+  if(typeof s==='string') return;
+  q=s;
+  $('text').textContent=`Ένα αυτοδύναμο πακέτο IPv4 με ${q.D} bytes δεδομένων θα περάσει από δίκτυο με MTU = ${q.M} bytes. Η επικεφαλίδα των τμημάτων έχει μήκος ${q.H} bytes και DF = 0.`;
+  ['n','tot','opt'].forEach(i=>{$(i).value='';$(i).className=''});
+  ['r1','r2','r3','r4'].forEach(i=>$(i).textContent='');
+  $('p2').hidden=true;
+}
+
+function table(){
+  $('p2').hidden=false;
+  $('bar').innerHTML='';
+  $('tb').innerHTML='<tr><th></th>'+q.frags.map((_,i)=>`<th>${i+1}ο τμήμα</th>`).join('')+'</tr>'+
+    rows.map((r,j)=>`<tr><th>${r}</th>`+q.frags.map((_,i)=>`<td><input type="number" data-i="${i}" data-j="${j}" aria-label="${r}, ${i+1}ο τμήμα"></td>`).join('')+'</tr>').join('');
+}
+
+function check(input,right){
+  const good=input.value!==''&&Number(input.value)===right;
+  input.className=good?'ok':'no';
+  return good;
+}
+
+function why1(){
+  if(q.n===1) return `${q.D} + ${q.H} = ${q.D+q.H} ≤ ${q.M}, άρα το πακέτο δεν διασπάται.`;
+  return `Δεδομένα που χωρούν σε κάθε τμήμα: ${q.M} − ${q.H} = ${q.max} bytes.
+Πρέπει να είναι πολλαπλάσιο του 8, άρα ${q.per} bytes.
+${q.D} / ${q.per} = ${(q.D/q.per).toFixed(2)}, στρογγυλοποίηση προς τα πάνω: ${q.n} τμήματα.
+Το τελευταίο έχει ${q.D} − ${q.n-1} × ${q.per} = ${q.last} bytes δεδομένων.`;
+}
+
+function single(id,res,right,why){
+  return show=>{
+    if(show) $(id).value=right();
+    const good=check($(id),right());
+    $(res).textContent=good?'Σωστό.\n'+why():'Λάθος, δοκίμασε ξανά.';
+    return good;
+  };
+}
+const q1=single('n','r1',()=>q.n,why1);
+const q3=single('tot','r3',()=>q.D+q.H,()=>`Δεδομένα + επικεφαλίδα = ${q.D} + ${q.H} = ${q.D+q.H} bytes (με την ίδια επικεφαλίδα των ${q.H} bytes).`);
+const q4=single('opt','r4',()=>q.H-20,()=>`Η ελάχιστη επικεφαλίδα IPv4 είναι 20 bytes (5 λέξεις). ${q.H} − 20 = ${q.H-20} bytes${q.H>20?' για επιλογές και συμπλήρωση':''}.`);
+
+function answer1(show){ if(q1(show)) { if($('p2').hidden) table(); } }
+
+function answer2(show){
+  let good=0, all=0;
+  document.querySelectorAll('#tb input').forEach(x=>{
+    const right=q.frags[x.dataset.i][x.dataset.j];
+    if(show) x.value=right;
+    all++; if(check(x,right)) good++;
+  });
+  $('bar').innerHTML=good===all?'<p>Τα τμήματα (κίτρινο: επικεφαλίδα, γαλάζιο: bytes δεδομένων)</p><div class="bar">'+q.frags.map(f=>`<b></b><span style="margin-left:-3px;flex:${f[2]}">${f[2]}</span>`).join('')+'</div>':'';
+  $('r2').textContent=`Σωστά κελιά: ${good} από ${all}.`+(good===all?`
+Λέξεις επικεφαλίδας = ${q.H} / 4. Συνολικό μήκος = δεδομένα + ${q.H}.
+MF = 1 σε όλα τα τμήματα εκτός από το τελευταίο.
+Σχετική θέση: βρίσκουμε πόσες οκτάδες δεδομένων χωρούν σε κάθε τμήμα.
+INT((MTU − 4 × IHL) / 8) = INT((${q.M} − 4 × ${q.H/4}) / 8) = ${q.per/8} οκτάδες (${q.per} bytes).
+Σχετική θέση του ν-οστού τμήματος = (ν − 1) × ${q.per/8}
+${q.frags.map((f,i)=>`${i+1}ο τμήμα: ${i} × ${q.per/8} = ${f[5]}`).join('\n')}`:'');
+}
+
+$('start').onclick=start;
+$('rand').onclick=()=>{
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  let H,M,D,s;
+  do{
+    H=pick([20,24,28,32]); M=pick([576,620,820,1006,1200,1500]);
+    D=100*(10+Math.floor(Math.random()*40)); s=solve(D,M,H);
+  }while(typeof s==='string'||s.n<2||s.n>5);
+  $('D').value=D;$('M').value=M;$('H').value=H;start();
+};
+['D','M','H'].forEach(i=>$(i).oninput=()=>$('ex').hidden=true);
+$('c1').onclick=()=>answer1(false);$('s1').onclick=()=>answer1(true);
+$('c2').onclick=()=>answer2(false);$('s2').onclick=()=>answer2(true);
+$('c3').onclick=()=>q3(false);$('s3').onclick=()=>q3(true);
+$('c4').onclick=()=>q4(false);$('s4').onclick=()=>q4(true);
+// Γραμμές: 0 λέξεις, 1 συνολικό, 2 δεδομένα, 3 αναγνώριση, 4 DF, 5 MF, 6 θέση
+function solveTable(cols){
+  const f=cols.map(c=>[...c]), has=v=>v!==null;
+  const fail=m=>{throw new Error(m)};
+  const ids=[...new Set(f.map(c=>c[3]).filter(has))];
+  if(ids.length<2) f.forEach(c=>c[3]=ids[0]??'');
+  else if(f.some(c=>!has(c[3]))) fail('Με πολλά πακέτα, δώσε την Αναγνώριση σε όλα τα τμήματα.');
+  const groups=[...new Set(f.map(c=>c[3]))].map(id=>{
+    const g=f.filter(c=>c[3]===id), one=ids.length<2;
+    g.forEach((c,i)=>{
+      if(!has(c[5])){ if(!one) fail('Δώσε τη σημαία MF σε όλα τα τμήματα.'); c[5]=i<g.length-1?1:0; }
+      c[4]??=0;
+    });
+    const last=g.filter(c=>c[5]===0), mid=g.filter(c=>c[5]===1);
+    if(last.length!==1||mid.length!==g.length-1||!mid.length) fail('Κάθε πακέτο θέλει ένα τμήμα με MF = 0 και τα υπόλοιπα με MF = 1.');
+    const w=g.map(c=>c[0]).find(has) ?? g.filter(c=>has(c[1])&&has(c[2])).map(c=>(c[1]-c[2])/4)[0];
+    if(w===undefined) fail('Λείπει το μήκος επικεφαλίδας.');
+    g.forEach(c=>{c[0]??=w; if(!has(c[2])&&has(c[1])) c[2]=c[1]-4*c[0];});
+    let per=mid.map(c=>c[2]).find(has);
+    if(per===undefined&&has(last[0][6])) per=last[0][6]*8/mid.length;
+    if(per===undefined&&one) g.forEach((c,i)=>{if(i&&has(c[6])) per??=c[6]*8/i;});
+    if(!(per>0)||per%8) fail('Τα δεδομένα δεν φτάνουν ή το μήκος των τμημάτων δεν είναι πολλαπλάσιο του 8.');
+    const free=new Set(mid.map((_,i)=>i));
+    mid.filter(c=>has(c[6])).forEach(c=>{if(!free.delete(c[6]*8/per)) fail('Οι σχετικές θέσεις αντιφάσκουν.');});
+    mid.forEach(c=>{
+      if(!has(c[6])){const i=Math.min(...free);free.delete(i);c[6]=i*per/8;}
+      c[2]??=per; if(c[2]!==per) fail('Τα τμήματα με MF = 1 πρέπει να έχουν ίσα δεδομένα.');
+    });
+    const z=last[0];
+    z[6]??=mid.length*per/8;
+    if(z[6]!==mid.length*per/8) fail('Η θέση του τελευταίου τμήματος δεν ταιριάζει.');
+    if(!(z[2]>0&&z[2]<=per+7)) fail('Δεν προκύπτει σωστό μήκος για το τελευταίο τμήμα.');
+    g.forEach(c=>{
+      c[1]??=c[2]+4*c[0];
+      if(c[0]!==w||w<5||w>15||!Number.isInteger(w)||c[1]!==c[2]+4*w||c[4]!==0) fail('Τα μήκη ή οι σημαίες αντιφάσκουν.');
+    });
+    return {id,total:mid.length*per+z[2]+4*w};
+  });
+  return {f,groups};
+}
+
+const names=['Μήκος επικεφαλίδας (λέξεις των 32 bit)','Συνολικό μήκος (bytes)','Μήκος δεδομένων (bytes)','Αναγνώριση','DF (σημαία)','MF (σημαία)','Σχετική θέση (οκτάδες byte)'];
+let sol;
+const cells=()=>[...document.querySelectorAll('#tg input')];
+function grid(data){
+  const k=data?data.length:Math.min(8,Math.max(2,+$('k').value||3));
+  $('k').value=k;$('ans').hidden=true;$('rb').textContent='';
+  $('tg').innerHTML='<tr><th></th>'+[...Array(k)].map((_,i)=>`<th>Τμήμα ${i+1}</th>`).join('')+'</tr>'+
+  names.map((n,j)=>`<tr><th>${n}</th>`+[...Array(k)].map((_,i)=>`<td><input data-i="${i}" data-j="${j}" value="${data?.[i][j]??''}" aria-label="${n}, τμήμα ${i+1}"></td>`).join('')+'</tr>').join('');
+}
+$('lock').onclick=()=>{
+  const k=+$('k').value, cols=[...Array(k)].map(()=>Array(7).fill(null));
+  try{
+    cells().forEach(x=>{
+      const v=x.value.trim().toLowerCase(), j=+x.dataset.j;
+      if(!v) return;
+      if(j!==3&&!/^\d+$/.test(v)) throw new Error('Μόνο η Αναγνώριση δέχεται γράμματα.');
+      cols[x.dataset.i][j]=j===3?v:+v;
+    });
+    sol=solveTable(cols);
+  }catch(e){$('rb').textContent=e.message;return;}
+  cells().forEach(x=>{
+    x.readOnly=x.value.trim()!=='';
+    if(!x.readOnly&&+x.dataset.j===3&&!sol.f[x.dataset.i][3]) x.disabled=true;
+  });
+  $('rb').textContent='';$('ans').hidden=false;$('rc').textContent='';
+  $('orig').innerHTML=(sol.groups.length>1?'<label>Πόσα αρχικά πακέτα υπάρχουν; <input id="np" type="number"></label>':'')+
+    sol.groups.map((g,i)=>`<label>Συνολικό μήκος αρχικού πακέτου ${g.id} <input id="o${i}" type="number"></label>`).join('');
+};
+function answerB(show){
+  let good=0,all=0;
+  const test=(x,right)=>{
+    if(show) x.value=right;
+    const ok=x.value.trim().toLowerCase()===String(right);
+    x.className=ok?'ok':'no';all++;if(ok)good++;
+  };
+  cells().forEach(x=>{if(!x.readOnly&&!x.disabled) test(x,sol.f[x.dataset.i][x.dataset.j]);});
+  if($('np')) test($('np'),sol.groups.length);
+  sol.groups.forEach((g,i)=>test($('o'+i),g.total));
+  $('rc').textContent=`Σωστές απαντήσεις: ${good} από ${all}.`+(show||good===all?`
+Συνολικό μήκος = δεδομένα + 4 × λέξεις επικεφαλίδας.
+Ίδια Αναγνώριση σημαίνει ίδιο αρχικό πακέτο.
+MF = 0 μόνο στο τελευταίο τμήμα κάθε πακέτου.
+Σχετική θέση = δεδομένα των προηγούμενων τμημάτων / 8.
+Αρχικό μήκος = όλα τα δεδομένα + μία επικεφαλίδα.`:'');
+}
+$('cb').onclick=()=>answerB(false);$('sb').onclick=()=>answerB(true);
+$('k').onchange=$('new').onclick=()=>grid();
+const N=null;
+$('ex2').onclick=()=>grid([[5,1500,1480,'0x2b41',N,1,0],[N,624,N,'0x3a52',N,0,150],[N,1500,N,'0x2b41',N,1,185],[N,420,N,'0x2b41',N,0,N],[6,N,N,'0x3a52',N,1,N]]);
+$('ex3').onclick=()=>grid([[10,N,800,'0x1b20',N,N,N],[10,N,N,'0x1b20',N,N,N],[N,100,N,N,N,N,N]]);
+const tab=t=>['A','B','C'].forEach(x=>{$('tab'+x).hidden=x!==t;$('m'+x).setAttribute('aria-pressed',x===t);});
+['A','B','C'].forEach(x=>$('m'+x).onclick=()=>tab(x));
+grid();
+</script>
+</body>
+</html>
